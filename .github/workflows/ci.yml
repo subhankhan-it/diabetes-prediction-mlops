@@ -1,0 +1,29 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt pytest httpx ruff
+      - name: Check the code
+        run: ruff check --select E9,F api.py app.py train.py test_project.py
+      - name: Test data, model and API
+        run: python -m pytest -v
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image and start both containers
+        run: docker compose up -d --build
+      - name: Test the running containers
+        run: |
+          curl --retry 15 --retry-delay 2 --retry-all-errors -fsS http://localhost:8000/health
+          curl --retry 15 --retry-delay 2 --retry-all-errors -fsS http://localhost:8501/_stcore/health
+          curl -fsS -X POST http://localhost:8000/predict -H "Content-Type: application/json" -d '{"Gender": "male", "Age": 50, "BMI": 30, "PhysActive": "No", "Smoke100": "Yes"}'

@@ -1,0 +1,29 @@
+name: Continuous Training
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 1 * *"
+  push:
+    paths: ["data/train.csv", "data/test.csv"]
+permissions:
+  contents: write
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt pytest httpx
+      - name: Train and compare with the current model
+        run: python train.py
+      - name: Test the selected model
+        run: python -m pytest -v
+      - name: Save the new model if it was accepted
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models
+          git diff --cached --quiet || (git commit -m "Accept new model" && git push)

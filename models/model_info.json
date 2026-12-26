@@ -1,0 +1,24 @@
+{
+  "model_name": "diabetes-model",
+  "model_version": "1",
+  "algorithm": "Logistic Regression",
+  "features": [
+    "Gender",
+    "Age",
+    "BMI",
+    "BPSysAve",
+    "BPDiaAve",
+    "TotChol",
+    "DirectChol",
+    "PhysActive",
+    "Smoke100"
+  ],
+  "threshold": 0.21,
+  "test_metrics": {
+    "accuracy": 0.826,
+    "precision": 0.343,
+    "recall": 0.532,
+    "f1": 0.417,
+    "roc_auc": 0.806
+  }
+}

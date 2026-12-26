@@ -5,7 +5,7 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./logs:/app/logs
+      - logs:/app/logs
 
   app:
     image: diabetes-mlops
@@ -16,3 +16,6 @@ services:
       - "8501:8501"
     depends_on:
       - api
+
+volumes:
+  logs:
